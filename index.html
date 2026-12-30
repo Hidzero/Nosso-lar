@@ -89,15 +89,52 @@
               <button class="filter-tab" type="button" data-filter="all">Todas</button>
               <button class="filter-tab" type="button" data-filter="done">Concluídas</button>
             </div>
-            <label class="select-wrap">
-              <span class="sr-only">Filtrar por tipo</span>
-              <select id="category-filter">
+            <label class="search-wrap">
+              <span class="sr-only">Buscar tarefa</span>
+              <input id="text-filter" type="search" placeholder="Buscar tarefa..." />
+            </label>
+            <div class="filter-options">
+              <label class="select-wrap">
+                <span class="sr-only">Filtrar por tipo</span>
+                <select id="category-filter">
                 <option value="all">Todos os tipos</option>
                 <option value="daily">Dia a dia</option>
                 <option value="project">Projetos</option>
                 <option value="maintenance">Manutenção</option>
-              </select>
-            </label>
+                </select>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">Filtrar por responsável</span>
+                <select id="assignee-filter"><option value="all">Todos os responsáveis</option></select>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">Filtrar por prioridade</span>
+                <select id="priority-filter">
+                  <option value="all">Todas as prioridades</option>
+                  <option value="high">Importante</option>
+                  <option value="normal">Normal</option>
+                  <option value="low">Quando der</option>
+                </select>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">Filtrar por prazo</span>
+                <select id="due-filter">
+                  <option value="all">Todos os prazos</option>
+                  <option value="overdue">Atrasadas</option>
+                  <option value="today">Para hoje</option>
+                  <option value="week">Próximos 7 dias</option>
+                  <option value="no-date">Sem prazo</option>
+                </select>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">Filtrar por recorrência</span>
+                <select id="recurrence-filter">
+                  <option value="all">Com e sem repetição</option>
+                  <option value="recurring">Recorrentes</option>
+                  <option value="once">Sem repetição</option>
+                </select>
+              </label>
+            </div>
           </div>
 
           <div id="notice" class="notice" role="status" hidden></div>
@@ -153,6 +190,45 @@
             <input name="dueDate" type="date" />
           </label>
         </div>
+        <section class="recurrence-section" aria-labelledby="recurrence-heading">
+          <label class="recurrence-toggle">
+            <input id="recurrence-enabled" type="checkbox" />
+            <span id="recurrence-heading">Repetir automaticamente quando concluir</span>
+          </label>
+          <div id="recurrence-options" class="recurrence-options" hidden>
+            <label>
+              Repetir por
+              <select name="recurrenceType">
+                <option value="interval">Intervalo de dias</option>
+                <option value="weekdays">Dias da semana</option>
+              </select>
+            </label>
+            <div id="interval-fields">
+              <label>
+                A cada quantos dias?
+                <input name="intervalDays" type="number" min="1" max="365" value="1" />
+              </label>
+              <p class="field-hint">Exemplo: 1 para todos os dias; 15 para cortar a grama quinzenalmente.</p>
+            </div>
+            <fieldset id="weekdays-fields" class="weekday-fieldset" hidden>
+              <legend>Em quais dias?</legend>
+              <div class="weekday-options">
+                <label><input type="checkbox" name="weekdays" value="1" /> Seg</label>
+                <label><input type="checkbox" name="weekdays" value="2" /> Ter</label>
+                <label><input type="checkbox" name="weekdays" value="3" /> Qua</label>
+                <label><input type="checkbox" name="weekdays" value="4" /> Qui</label>
+                <label><input type="checkbox" name="weekdays" value="5" /> Sex</label>
+                <label><input type="checkbox" name="weekdays" value="6" /> Sáb</label>
+                <label><input type="checkbox" name="weekdays" value="0" /> Dom</label>
+              </div>
+            </fieldset>
+            <label>
+              Repetir até <span class="optional">(opcional)</span>
+              <input name="recurrenceUntil" type="date" />
+            </label>
+            <p class="field-hint">Ao concluir, esta ocorrência vai para Concluídas e a próxima aparece automaticamente. Sem data final, continua até você desativar a repetição.</p>
+          </div>
+        </section>
         <p id="task-error" class="form-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button id="cancel-task-button" class="button button-quiet" type="button">Cancelar</button>

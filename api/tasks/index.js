@@ -1,5 +1,6 @@
 import { requireUser, isRecord, json, methodNotAllowed, withApiErrors } from "../../lib/api.js";
 import { getTasksCollection } from "../../lib/mongodb.js";
+import { validateRecurrence } from "../../lib/recurrence.js";
 
 const categories = new Set(["daily", "project", "maintenance"]);
 const priorities = new Set(["low", "normal", "high"]);
@@ -23,6 +24,8 @@ function validateTask(body) {
   if (typeof (body.dueDate ?? "") !== "string" || (body.dueDate && !isValidDate(body.dueDate))) {
     return "Informe um prazo válido.";
   }
+  const recurrenceError = validateRecurrence(body.recurrence ?? null, body.dueDate || "");
+  if (recurrenceError) return recurrenceError;
   return null;
 }
 
@@ -41,6 +44,7 @@ function serializeTask(task) {
     priority: task.priority,
     assignedTo: task.assignedTo,
     dueDate: task.dueDate,
+    recurrence: task.recurrence || null,
     status: task.status,
     createdBy: task.createdBy,
     createdAt: task.createdAt,
@@ -72,6 +76,7 @@ export default async function handler(req, res) {
       priority: req.body.priority,
       assignedTo: (req.body.assignedTo || "").trim(),
       dueDate: req.body.dueDate || "",
+      recurrence: req.body.recurrence || null,
       status: "open",
       createdBy: user.id,
       createdAt: now,

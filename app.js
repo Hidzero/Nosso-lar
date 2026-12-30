@@ -14,6 +14,11 @@ let tasks = [];
 let currentUser = null;
 let activeFilter = "open";
 let categoryFilter = "all";
+let assigneeFilter = "all";
+let priorityFilter = "all";
+let dueFilter = "all";
+let recurrenceFilter = "all";
+let textFilter = "";
 let editingTaskId = null;
 
 async function request(path, options = {}) {
@@ -76,8 +81,11 @@ function createTaskCard(task) {
   checkbox.className = "task-check";
   checkbox.type = "checkbox";
   checkbox.checked = task.status === "done";
-  checkbox.setAttribute("aria-label", `${checkbox.checked ? "Reabrir" : "Concluir"} tarefa: ${task.title}`);
-  checkbox.addEventListener("change", () => updateTask(task.id, { status: checkbox.checked ? "done" : "open" }));
+  checkbox.disabled = checkbox.checked && Boolean(task.recurrence);
+  checkbox.setAttribute("aria-label", `${checkbox.checked ? "Concluída" : "Concluir"} tarefa: ${task.title}`);
+  if (!checkbox.disabled) {
+    checkbox.addEventListener("change", () => updateTask(task.id, { status: checkbox.checked ? "done" : "open" }));
+  }
 
   const copy = document.createElement("div");
   copy.className = "task-copy";
@@ -99,6 +107,7 @@ function createTaskCard(task) {
   meta.append(makeChip(categoryLabels[task.category] || "Dia a dia", categoryClass));
   if (task.priority === "high") meta.append(makeChip(priorityLabels.high, "chip-high"));
   if (task.assignedTo) meta.append(makeChip(task.assignedTo, "chip-assignee"));
+  if (task.recurrence) meta.append(makeChip(recurrenceDescription(task.recurrence)));
   if (task.dueDate) {
     const overdue = task.status === "open" && task.dueDate < localDateString(new Date());
     meta.append(makeChip(`${overdue ? "Atrasada · " : "Até "}${formatDate(task.dueDate)}`, overdue ? "chip-overdue" : ""));
@@ -125,12 +134,46 @@ function createTaskCard(task) {
   return card;
 }
 
+function recurrenceDescription(recurrence) {
+  if (recurrence.type === "interval") {
+    return `A cada ${recurrence.intervalDays} ${recurrence.intervalDays === 1 ? "dia" : "dias"}`;
+  }
+  const labels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  return `Toda ${recurrence.weekdays.map((day) => labels[day]).join(", ")}`;
+}
+
+function isWithinNextWeek(value, today) {
+  if (!value) return false;
+  const start = new Date(`${today}T00:00:00`);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 7);
+  return value >= today && value <= localDateString(end);
+}
+
 function renderTasks() {
   updateSummary();
   taskList.replaceChildren();
+  const today = localDateString(new Date());
   const visibleTasks = tasks
     .filter((task) => activeFilter === "all" || task.status === activeFilter)
     .filter((task) => categoryFilter === "all" || task.category === categoryFilter)
+    .filter((task) => assigneeFilter === "all" || task.assignedTo === assigneeFilter)
+    .filter((task) => priorityFilter === "all" || task.priority === priorityFilter)
+    .filter((task) => recurrenceFilter === "all" || (recurrenceFilter === "recurring" ? Boolean(task.recurrence) : !task.recurrence))
+    .filter((task) => {
+      if (dueFilter === "all") return true;
+      if (dueFilter === "no-date") return !task.dueDate;
+      if (task.status === "done" || !task.dueDate) return false;
+      if (dueFilter === "overdue") return task.dueDate < today;
+      if (dueFilter === "today") return task.dueDate === today;
+      if (dueFilter === "week") return isWithinNextWeek(task.dueDate, today);
+      return true;
+    })
+    .filter((task) => {
+      if (!textFilter) return true;
+      const searchableText = `${task.title} ${task.details || ""}`.toLocaleLowerCase("pt-BR");
+      return searchableText.includes(textFilter);
+    })
     .sort((a, b) => {
       if (a.status !== b.status) return a.status === "open" ? -1 : 1;
       if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
@@ -143,9 +186,13 @@ function renderTasks() {
     const empty = document.createElement("div");
     empty.className = "empty-state";
     const heading = document.createElement("strong");
-    heading.textContent = activeFilter === "done" ? "Ainda não há tarefas concluídas." : "Tudo em dia por aqui.";
+    heading.textContent = activeFilter === "done" && categoryFilter === "all" && !textFilter
+      ? "Ainda não há tarefas concluídas."
+      : "Nenhuma tarefa encontrada.";
     const description = document.createElement("p");
-    description.textContent = activeFilter === "done" ? "Quando vocês finalizarem uma tarefa, ela aparece aqui." : "Adicione uma tarefa para começar a organizar a casa.";
+    description.textContent = activeFilter === "open" && categoryFilter === "all" && !textFilter
+      ? "Adicione uma tarefa ou ajuste os filtros."
+      : "Experimente outros filtros para encontrar o que procura.";
     empty.append(heading, description);
     taskList.append(empty);
     return;
@@ -168,12 +215,11 @@ async function loadTasks() {
 async function updateTask(id, changes) {
   showNotice("");
   try {
-    const data = await request(`/api/tasks/${encodeURIComponent(id)}`, {
+    await request(`/api/tasks/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(changes),
     });
-    tasks = tasks.map((task) => task.id === id ? data.task : task);
-    renderTasks();
+    await loadTasks();
   } catch (error) {
     showNotice(error.message);
     renderTasks();
@@ -205,6 +251,15 @@ function openTaskDialog(task = null) {
   taskForm.elements.priority.value = task?.priority || "normal";
   taskForm.elements.assignedTo.value = task?.assignedTo || "";
   taskForm.elements.dueDate.value = task?.dueDate || "";
+  const recurrence = task?.recurrence || null;
+  document.querySelector("#recurrence-enabled").checked = Boolean(recurrence);
+  taskForm.elements.recurrenceType.value = recurrence?.type || "interval";
+  taskForm.elements.intervalDays.value = recurrence?.intervalDays || 1;
+  taskForm.elements.recurrenceUntil.value = recurrence?.until || "";
+  taskForm.querySelectorAll('input[name="weekdays"]').forEach((input) => {
+    input.checked = recurrence?.type === "weekdays" && recurrence.weekdays.includes(Number(input.value));
+  });
+  updateRecurrenceFields();
   taskDialog.showModal();
   taskForm.elements.title.focus();
 }
@@ -215,6 +270,24 @@ function fillAssignees() {
   for (const name of currentUser?.members || []) {
     select.add(new Option(name, name));
   }
+  const filter = document.querySelector("#assignee-filter");
+  filter.replaceChildren(new Option("Todos os responsáveis", "all"));
+  for (const name of currentUser?.members || []) {
+    filter.add(new Option(name, name));
+  }
+}
+
+function updateRecurrenceFields() {
+  const enabled = document.querySelector("#recurrence-enabled").checked;
+  const type = taskForm.elements.recurrenceType.value;
+  const options = document.querySelector("#recurrence-options");
+  const intervalFields = document.querySelector("#interval-fields");
+  const weekdaysFields = document.querySelector("#weekdays-fields");
+  options.hidden = !enabled;
+  intervalFields.hidden = !enabled || type !== "interval";
+  weekdaysFields.hidden = !enabled || type !== "weekdays";
+  taskForm.elements.dueDate.required = enabled;
+  taskForm.elements.intervalDays.required = enabled && type === "interval";
 }
 
 async function startApp(user) {
@@ -261,6 +334,8 @@ document.querySelector("#logout-button").addEventListener("click", async () => {
 });
 
 document.querySelector("#new-task-button").addEventListener("click", () => openTaskDialog());
+document.querySelector("#recurrence-enabled").addEventListener("change", updateRecurrenceFields);
+taskForm.elements.recurrenceType.addEventListener("change", updateRecurrenceFields);
 document.querySelector("#close-dialog-button").addEventListener("click", () => taskDialog.close());
 document.querySelector("#cancel-task-button").addEventListener("click", () => taskDialog.close());
 taskDialog.addEventListener("click", (event) => {
@@ -280,6 +355,16 @@ taskForm.addEventListener("submit", async (event) => {
     priority: form.get("priority"),
     assignedTo: form.get("assignedTo"),
     dueDate: form.get("dueDate"),
+    recurrence: document.querySelector("#recurrence-enabled").checked
+      ? {
+          type: form.get("recurrenceType"),
+          intervalDays: form.get("recurrenceType") === "interval" ? Number(form.get("intervalDays")) : null,
+          weekdays: form.get("recurrenceType") === "weekdays"
+            ? form.getAll("weekdays").map(Number)
+            : [],
+          until: form.get("recurrenceUntil"),
+        }
+      : null,
   };
   try {
     if (editingTaskId) {
@@ -312,6 +397,26 @@ document.querySelector("#filters").addEventListener("click", (event) => {
 
 document.querySelector("#category-filter").addEventListener("change", (event) => {
   categoryFilter = event.target.value;
+  renderTasks();
+});
+document.querySelector("#assignee-filter").addEventListener("change", (event) => {
+  assigneeFilter = event.target.value;
+  renderTasks();
+});
+document.querySelector("#priority-filter").addEventListener("change", (event) => {
+  priorityFilter = event.target.value;
+  renderTasks();
+});
+document.querySelector("#due-filter").addEventListener("change", (event) => {
+  dueFilter = event.target.value;
+  renderTasks();
+});
+document.querySelector("#recurrence-filter").addEventListener("change", (event) => {
+  recurrenceFilter = event.target.value;
+  renderTasks();
+});
+document.querySelector("#text-filter").addEventListener("input", (event) => {
+  textFilter = event.target.value.trim().toLocaleLowerCase("pt-BR");
   renderTasks();
 });
 
