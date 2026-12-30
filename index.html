@@ -7,7 +7,7 @@
     <meta name="description" content="Organize os afazeres e projetos da sua casa." />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/styles.css?v=3" />
+    <link rel="stylesheet" href="/styles.css?v=4" />
     <title>Nosso lar — tarefas</title>
   </head>
   <body>
@@ -97,6 +97,11 @@
 
           <div id="notice" class="notice" role="status" hidden></div>
           <div id="task-list" class="task-list" aria-live="polite"></div>
+          <nav id="pagination" class="pagination" aria-label="Paginação das tarefas" hidden>
+            <button id="previous-page-button" class="button button-page" type="button">‹ Anterior</button>
+            <span id="page-summary" class="page-summary" aria-live="polite"></span>
+            <button id="next-page-button" class="button button-page" type="button">Próxima ›</button>
+          </nav>
         </section>
 
         <footer class="footer">Feito para cuidar do que é de vocês. <span aria-hidden="true">♥</span></footer>
@@ -149,6 +154,20 @@
               <option value="no-date">Sem prazo</option>
             </select>
           </label>
+          <fieldset class="date-range-filter">
+            <legend>Intervalo de datas do prazo</legend>
+            <div class="date-range-fields">
+              <label>
+                De
+                <input id="date-from-filter" type="date" />
+              </label>
+              <label>
+                Até
+                <input id="date-to-filter" type="date" />
+              </label>
+            </div>
+            <p id="date-range-error" class="field-hint date-range-error" role="alert" hidden>A data inicial deve ser anterior ou igual à data final.</p>
+          </fieldset>
           <label class="select-wrap">
             Repetição
             <select id="recurrence-filter">
@@ -257,6 +276,6 @@
       </form>
     </dialog>
 
-    <script src="/app.js?v=3" type="module"></script>
+    <script src="/app.js?v=4" type="module"></script>
   </body>
 </html>

@@ -8,7 +8,7 @@ Aplicativo de tarefas compartilhado para duas pessoas, feito com HTML, CSS e Jav
 - Tarefas de dia a dia, projetos e manutenção, com prioridade, prazo, detalhes e responsável.
 - Repetição automática a cada quantidade de dias (por exemplo, 1 para louça ou 15 para grama) ou em dias específicos da semana, com data final opcional. Tarefas recorrentes precisam de um primeiro prazo. Ao concluir uma ocorrência, ela fica no histórico e a próxima é criada automaticamente; ocorrências recorrentes concluídas não podem ser reabertas.
 - Criar, editar, concluir, reabrir tarefas avulsas, filtrar e excluir tarefas compartilhadas.
-- Filtros combináveis por situação, tipo, responsável, prioridade, prazo e repetição, além de busca por texto.
+- Filtros combináveis por situação, tipo, responsável, prioridade, prazo, intervalo de datas e repetição, além de busca por texto. A lista mostra até 10 tarefas por página.
 - Layout adaptável a celular e instalação como app; o cache offline guarda apenas a interface, não sincroniza alterações sem internet.
 
 ## Publicar sem custo nos planos gratuitos

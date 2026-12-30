@@ -20,6 +20,10 @@ let priorityFilter = "all";
 let dueFilter = "all";
 let recurrenceFilter = "all";
 let textFilter = "";
+let dateFromFilter = "";
+let dateToFilter = "";
+let currentPage = 1;
+const tasksPerPage = 10;
 let editingTaskId = null;
 
 async function request(path, options = {}) {
@@ -81,11 +85,19 @@ function updateFilterSummary() {
   const prioritySelect = document.querySelector("#priority-filter");
   const dueSelect = document.querySelector("#due-filter");
   const recurrenceSelect = document.querySelector("#recurrence-filter");
+  const dateFrom = document.querySelector("#date-from-filter").value;
+  const dateTo = document.querySelector("#date-to-filter").value;
+  const dateRangeError = document.querySelector("#date-range-error");
+  const hasInvalidDateRange = Boolean(dateFrom && dateTo && dateFrom > dateTo);
+  dateRangeError.hidden = !hasInvalidDateRange;
   if (categoryFilter !== "all") active.push(categorySelect.selectedOptions[0].textContent);
   if (assigneeFilter !== "all") active.push(assigneeSelect.selectedOptions[0].textContent);
   if (priorityFilter !== "all") active.push(prioritySelect.selectedOptions[0].textContent);
   if (dueFilter !== "all") active.push(dueSelect.selectedOptions[0].textContent);
   if (recurrenceFilter !== "all") active.push(recurrenceSelect.selectedOptions[0].textContent);
+  if (dateFrom || dateTo) {
+    active.push(`Prazo: ${dateFrom ? formatDate(dateFrom) : "qualquer data"} – ${dateTo ? formatDate(dateTo) : "qualquer data"}`);
+  }
   if (textFilter) active.push(`Busca: ${textFilter}`);
 
   const count = document.querySelector("#filter-count");
@@ -185,6 +197,11 @@ function renderTasks() {
     .filter((task) => priorityFilter === "all" || task.priority === priorityFilter)
     .filter((task) => recurrenceFilter === "all" || (recurrenceFilter === "recurring" ? Boolean(task.recurrence) : !task.recurrence))
     .filter((task) => {
+      if (!dateFromFilter && !dateToFilter) return true;
+      if (!task.dueDate) return false;
+      return (!dateFromFilter || task.dueDate >= dateFromFilter) && (!dateToFilter || task.dueDate <= dateToFilter);
+    })
+    .filter((task) => {
       if (dueFilter === "all") return true;
       if (dueFilter === "no-date") return !task.dueDate;
       if (task.status === "done" || !task.dueDate) return false;
@@ -206,6 +223,9 @@ function renderTasks() {
       return new Date(b.createdAt) - new Date(a.createdAt);
     });
 
+  const totalPages = Math.ceil(visibleTasks.length / tasksPerPage);
+  currentPage = Math.min(currentPage, Math.max(totalPages, 1));
+
   if (!visibleTasks.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
@@ -219,10 +239,21 @@ function renderTasks() {
       : "Experimente outros filtros para encontrar o que procura.";
     empty.append(heading, description);
     taskList.append(empty);
+    document.querySelector("#pagination").hidden = true;
     return;
   }
 
-  taskList.append(...visibleTasks.map(createTaskCard));
+  const startIndex = (currentPage - 1) * tasksPerPage;
+  taskList.append(...visibleTasks.slice(startIndex, startIndex + tasksPerPage).map(createTaskCard));
+  const pagination = document.querySelector("#pagination");
+  pagination.hidden = totalPages <= 1;
+  document.querySelector("#page-summary").textContent = `Página ${currentPage} de ${totalPages} · ${visibleTasks.length} tarefas`;
+  document.querySelector("#previous-page-button").disabled = currentPage === 1;
+  document.querySelector("#next-page-button").disabled = currentPage === totalPages;
+}
+
+function resetToFirstPage() {
+  currentPage = 1;
 }
 
 async function loadTasks() {
@@ -373,12 +404,17 @@ document.querySelector("#clear-filters-button").addEventListener("click", () => 
   dueFilter = "all";
   recurrenceFilter = "all";
   textFilter = "";
+  dateFromFilter = "";
+  dateToFilter = "";
+  resetToFirstPage();
   document.querySelector("#category-filter").value = categoryFilter;
   document.querySelector("#assignee-filter").value = assigneeFilter;
   document.querySelector("#priority-filter").value = priorityFilter;
   document.querySelector("#due-filter").value = dueFilter;
   document.querySelector("#recurrence-filter").value = recurrenceFilter;
   document.querySelector("#text-filter").value = textFilter;
+  document.querySelector("#date-from-filter").value = dateFromFilter;
+  document.querySelector("#date-to-filter").value = dateToFilter;
   document.querySelectorAll(".filter-tab").forEach((tab) => tab.classList.toggle("is-selected", tab.dataset.filter === activeFilter));
   renderTasks();
 });
@@ -439,32 +475,57 @@ document.querySelector("#filters").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-filter]");
   if (!button) return;
   activeFilter = button.dataset.filter;
+  resetToFirstPage();
   document.querySelectorAll(".filter-tab").forEach((tab) => tab.classList.toggle("is-selected", tab === button));
   renderTasks();
 });
 
 document.querySelector("#category-filter").addEventListener("change", (event) => {
   categoryFilter = event.target.value;
+  resetToFirstPage();
   renderTasks();
 });
 document.querySelector("#assignee-filter").addEventListener("change", (event) => {
   assigneeFilter = event.target.value;
+  resetToFirstPage();
   renderTasks();
 });
 document.querySelector("#priority-filter").addEventListener("change", (event) => {
   priorityFilter = event.target.value;
+  resetToFirstPage();
   renderTasks();
 });
 document.querySelector("#due-filter").addEventListener("change", (event) => {
   dueFilter = event.target.value;
+  resetToFirstPage();
   renderTasks();
 });
 document.querySelector("#recurrence-filter").addEventListener("change", (event) => {
   recurrenceFilter = event.target.value;
+  resetToFirstPage();
   renderTasks();
 });
 document.querySelector("#text-filter").addEventListener("input", (event) => {
   textFilter = event.target.value.trim().toLocaleLowerCase("pt-BR");
+  resetToFirstPage();
+  renderTasks();
+});
+document.querySelector("#date-from-filter").addEventListener("change", (event) => {
+  dateFromFilter = event.target.value;
+  resetToFirstPage();
+  renderTasks();
+});
+document.querySelector("#date-to-filter").addEventListener("change", (event) => {
+  dateToFilter = event.target.value;
+  resetToFirstPage();
+  renderTasks();
+});
+document.querySelector("#previous-page-button").addEventListener("click", () => {
+  currentPage = Math.max(1, currentPage - 1);
+  renderTasks();
+});
+document.querySelector("#next-page-button").addEventListener("click", () => {
+  currentPage += 1;
   renderTasks();
 });
 

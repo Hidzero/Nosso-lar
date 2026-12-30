@@ -80,8 +80,17 @@ h2 { margin-bottom: 0; font: 600 27px/1.2 "Playfair Display", Georgia, serif; }
 .filter-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 12px; }
 .filter-options .search-wrap { grid-column: 1 / -1; }
 .filter-options .select-wrap select { width: 100%; padding-inline: 10px; }
+.date-range-filter { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
+.date-range-filter legend { margin-bottom: 7px; color: #56635a; font-size: 12px; font-weight: 600; }
+.date-range-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.date-range-fields input { min-height: 42px; }
+.date-range-error { margin: 7px 0 0; color: #a3443d; }
 .filter-dialog-actions { display: flex; justify-content: space-between; gap: 10px; padding-top: 3px; }
 .task-list { display: grid; gap: 10px; }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.button-page { min-height: 40px; border: 1px solid var(--line); background: white; color: var(--ink); }
+.button-page:disabled { cursor: default; opacity: .45; transform: none; }
+.page-summary { color: var(--muted); text-align: center; font-size: 12px; font-weight: 600; }
 .task-card { display: grid; grid-template-columns: 24px 1fr auto; align-items: start; gap: 14px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); transition: border .15s ease, transform .15s ease; }
 .task-card:hover { border-color: #cbd8cd; transform: translateY(-1px); }
 .task-card.is-done { opacity: .72; }
@@ -167,7 +176,11 @@ textarea { resize: vertical; }
   .filter-options { gap: 13px 10px; }
   .filter-options .select-wrap select { min-height: 44px; }
   .filter-options .search-wrap input { min-height: 44px; }
+  .date-range-fields input { min-height: 44px; }
   .filter-dialog-actions { position: sticky; bottom: 0; padding-top: 8px; background: var(--card); }
+  .pagination { gap: 6px; padding: 8px; }
+  .button-page { padding: 9px 10px; font-size: 12px; }
+  .page-summary { font-size: 11px; }
   .task-card { grid-template-columns: 22px 1fr; gap: 11px; padding: 14px 12px; }
   .task-actions { grid-column: 2; justify-content: end; margin-top: -5px; }
   .form-grid { gap: 12px; }
