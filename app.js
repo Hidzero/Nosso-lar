@@ -7,6 +7,7 @@ const taskDialog = document.querySelector("#task-dialog");
 const taskList = document.querySelector("#task-list");
 const taskError = document.querySelector("#task-error");
 const notice = document.querySelector("#notice");
+const filtersDialog = document.querySelector("#filters-dialog");
 
 const categoryLabels = { daily: "Dia a dia", project: "Projeto", maintenance: "Manutenção" };
 const priorityLabels = { low: "Quando der", normal: "Normal", high: "Importante" };
@@ -71,6 +72,28 @@ function makeChip(text, className = "") {
   chip.className = `chip ${className}`.trim();
   chip.textContent = text;
   return chip;
+}
+
+function updateFilterSummary() {
+  const active = [];
+  const categorySelect = document.querySelector("#category-filter");
+  const assigneeSelect = document.querySelector("#assignee-filter");
+  const prioritySelect = document.querySelector("#priority-filter");
+  const dueSelect = document.querySelector("#due-filter");
+  const recurrenceSelect = document.querySelector("#recurrence-filter");
+  if (categoryFilter !== "all") active.push(categorySelect.selectedOptions[0].textContent);
+  if (assigneeFilter !== "all") active.push(assigneeSelect.selectedOptions[0].textContent);
+  if (priorityFilter !== "all") active.push(prioritySelect.selectedOptions[0].textContent);
+  if (dueFilter !== "all") active.push(dueSelect.selectedOptions[0].textContent);
+  if (recurrenceFilter !== "all") active.push(recurrenceSelect.selectedOptions[0].textContent);
+  if (textFilter) active.push(`Busca: ${textFilter}`);
+
+  const count = document.querySelector("#filter-count");
+  count.textContent = active.length;
+  count.hidden = active.length === 0;
+  const summary = document.querySelector("#active-filter-summary");
+  summary.textContent = active.join(" · ");
+  summary.hidden = active.length === 0;
 }
 
 function createTaskCard(task) {
@@ -152,6 +175,7 @@ function isWithinNextWeek(value, today) {
 
 function renderTasks() {
   updateSummary();
+  updateFilterSummary();
   taskList.replaceChildren();
   const today = localDateString(new Date());
   const visibleTasks = tasks
@@ -275,6 +299,7 @@ function fillAssignees() {
   for (const name of currentUser?.members || []) {
     filter.add(new Option(name, name));
   }
+  updateFilterSummary();
 }
 
 function updateRecurrenceFields() {
@@ -334,6 +359,29 @@ document.querySelector("#logout-button").addEventListener("click", async () => {
 });
 
 document.querySelector("#new-task-button").addEventListener("click", () => openTaskDialog());
+document.querySelector("#open-filters-button").addEventListener("click", () => filtersDialog.showModal());
+document.querySelector("#close-filters-button").addEventListener("click", () => filtersDialog.close());
+document.querySelector("#done-filters-button").addEventListener("click", () => filtersDialog.close());
+filtersDialog.addEventListener("click", (event) => {
+  if (event.target === filtersDialog) filtersDialog.close();
+});
+document.querySelector("#clear-filters-button").addEventListener("click", () => {
+  activeFilter = "open";
+  categoryFilter = "all";
+  assigneeFilter = "all";
+  priorityFilter = "all";
+  dueFilter = "all";
+  recurrenceFilter = "all";
+  textFilter = "";
+  document.querySelector("#category-filter").value = categoryFilter;
+  document.querySelector("#assignee-filter").value = assigneeFilter;
+  document.querySelector("#priority-filter").value = priorityFilter;
+  document.querySelector("#due-filter").value = dueFilter;
+  document.querySelector("#recurrence-filter").value = recurrenceFilter;
+  document.querySelector("#text-filter").value = textFilter;
+  document.querySelectorAll(".filter-tab").forEach((tab) => tab.classList.toggle("is-selected", tab.dataset.filter === activeFilter));
+  renderTasks();
+});
 document.querySelector("#recurrence-enabled").addEventListener("change", updateRecurrenceFields);
 taskForm.elements.recurrenceType.addEventListener("change", updateRecurrenceFields);
 document.querySelector("#close-dialog-button").addEventListener("click", () => taskDialog.close());

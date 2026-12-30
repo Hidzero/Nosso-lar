@@ -1,9 +1,9 @@
-const CACHE_NAME = "nosso-lar-v2";
+const CACHE_NAME = "nosso-lar-v3";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css",
-  "/app.js",
+  "/styles.css?v=3",
+  "/app.js?v=3",
   "/manifest.webmanifest",
   "/icons/icon.svg",
   "/icons/icon-192.png",

@@ -7,7 +7,7 @@
     <meta name="description" content="Organize os afazeres e projetos da sua casa." />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/styles.css?v=3" />
     <title>Nosso lar — tarefas</title>
   </head>
   <body>
@@ -89,53 +89,11 @@
               <button class="filter-tab" type="button" data-filter="all">Todas</button>
               <button class="filter-tab" type="button" data-filter="done">Concluídas</button>
             </div>
-            <label class="search-wrap">
-              <span class="sr-only">Buscar tarefa</span>
-              <input id="text-filter" type="search" placeholder="Buscar tarefa..." />
-            </label>
-            <div class="filter-options">
-              <label class="select-wrap">
-                <span class="sr-only">Filtrar por tipo</span>
-                <select id="category-filter">
-                <option value="all">Todos os tipos</option>
-                <option value="daily">Dia a dia</option>
-                <option value="project">Projetos</option>
-                <option value="maintenance">Manutenção</option>
-                </select>
-              </label>
-              <label class="select-wrap">
-                <span class="sr-only">Filtrar por responsável</span>
-                <select id="assignee-filter"><option value="all">Todos os responsáveis</option></select>
-              </label>
-              <label class="select-wrap">
-                <span class="sr-only">Filtrar por prioridade</span>
-                <select id="priority-filter">
-                  <option value="all">Todas as prioridades</option>
-                  <option value="high">Importante</option>
-                  <option value="normal">Normal</option>
-                  <option value="low">Quando der</option>
-                </select>
-              </label>
-              <label class="select-wrap">
-                <span class="sr-only">Filtrar por prazo</span>
-                <select id="due-filter">
-                  <option value="all">Todos os prazos</option>
-                  <option value="overdue">Atrasadas</option>
-                  <option value="today">Para hoje</option>
-                  <option value="week">Próximos 7 dias</option>
-                  <option value="no-date">Sem prazo</option>
-                </select>
-              </label>
-              <label class="select-wrap">
-                <span class="sr-only">Filtrar por recorrência</span>
-                <select id="recurrence-filter">
-                  <option value="all">Com e sem repetição</option>
-                  <option value="recurring">Recorrentes</option>
-                  <option value="once">Sem repetição</option>
-                </select>
-              </label>
-            </div>
+            <button id="open-filters-button" class="button button-filter" type="button" aria-haspopup="dialog" aria-controls="filters-dialog">
+              <span aria-hidden="true">☷</span> Filtros <span id="filter-count" class="filter-count" hidden>0</span>
+            </button>
           </div>
+          <p id="active-filter-summary" class="active-filter-summary" hidden></p>
 
           <div id="notice" class="notice" role="status" hidden></div>
           <div id="task-list" class="task-list" aria-live="polite"></div>
@@ -144,6 +102,68 @@
         <footer class="footer">Feito para cuidar do que é de vocês. <span aria-hidden="true">♥</span></footer>
       </section>
     </main>
+
+    <dialog id="filters-dialog" class="filters-dialog">
+      <section class="filters-panel" aria-labelledby="filters-heading">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">ENCONTRE O QUE PRECISA</p>
+            <h2 id="filters-heading">Filtros</h2>
+          </div>
+          <button id="close-filters-button" class="icon-button" type="button" aria-label="Fechar filtros">×</button>
+        </div>
+        <div class="filter-options">
+          <label class="search-wrap">
+            Buscar tarefa
+            <input id="text-filter" type="search" placeholder="Título ou detalhes..." />
+          </label>
+          <label class="select-wrap">
+            Tipo
+            <select id="category-filter">
+              <option value="all">Todos os tipos</option>
+              <option value="daily">Dia a dia</option>
+              <option value="project">Projetos</option>
+              <option value="maintenance">Manutenção</option>
+            </select>
+          </label>
+          <label class="select-wrap">
+            Responsável
+            <select id="assignee-filter"><option value="all">Todos</option></select>
+          </label>
+          <label class="select-wrap">
+            Prioridade
+            <select id="priority-filter">
+              <option value="all">Todas</option>
+              <option value="high">Importante</option>
+              <option value="normal">Normal</option>
+              <option value="low">Quando der</option>
+            </select>
+          </label>
+          <label class="select-wrap">
+            Prazo
+            <select id="due-filter">
+              <option value="all">Todos os prazos</option>
+              <option value="overdue">Atrasadas</option>
+              <option value="today">Para hoje</option>
+              <option value="week">Próximos 7 dias</option>
+              <option value="no-date">Sem prazo</option>
+            </select>
+          </label>
+          <label class="select-wrap">
+            Repetição
+            <select id="recurrence-filter">
+              <option value="all">Com e sem repetição</option>
+              <option value="recurring">Recorrentes</option>
+              <option value="once">Sem repetição</option>
+            </select>
+          </label>
+        </div>
+        <div class="filter-dialog-actions">
+          <button id="clear-filters-button" class="button button-quiet" type="button">Limpar filtros</button>
+          <button id="done-filters-button" class="button button-primary" type="button">Ver tarefas</button>
+        </div>
+      </section>
+    </dialog>
 
     <dialog id="task-dialog" class="task-dialog">
       <form id="task-form" class="dialog-card">
@@ -237,6 +257,6 @@
       </form>
     </dialog>
 
-    <script src="/app.js" type="module"></script>
+    <script src="/app.js?v=3" type="module"></script>
   </body>
 </html>
