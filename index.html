@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f4ef" />
+    <meta name="description" content="Organize os afazeres e projetos da sua casa." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>Nosso lar — tarefas</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="login-view" class="login-view" aria-labelledby="login-title" hidden>
+        <div class="login-card">
+          <div class="brand-mark" aria-hidden="true">⌂</div>
+          <p class="eyebrow">UM LAR, EM ORDEM</p>
+          <h1 id="login-title">Bom ter vocês por aqui.</h1>
+          <p class="muted">Entre para ver e organizar as tarefas da casa.</p>
+          <form id="login-form" class="stack">
+            <label>
+              E-mail
+              <input name="email" type="email" autocomplete="username" required />
+            </label>
+            <label>
+              Senha
+              <input name="password" type="password" autocomplete="current-password" required />
+            </label>
+            <button class="button button-primary" type="submit">Entrar</button>
+            <p id="login-error" class="form-error" role="alert" hidden></p>
+          </form>
+        </div>
+      </section>
+
+      <section id="app-view" hidden>
+        <header class="topbar">
+          <a class="brand" href="/" aria-label="Nosso lar, início">
+            <span class="brand-mark" aria-hidden="true">⌂</span>
+            <span>nosso <strong>lar</strong></span>
+          </a>
+          <div class="account">
+            <span id="welcome-name" class="welcome-name"></span>
+            <button id="logout-button" class="button button-quiet" type="button">Sair</button>
+          </div>
+        </header>
+
+        <section class="hero">
+          <div>
+            <p class="eyebrow">A CASA DE VOCÊS, NO RITMO DE VOCÊS</p>
+            <h1>Vamos cuidar do nosso canto.</h1>
+            <p id="today-label" class="muted"></p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <span class="sun"></span>
+            <span class="house">⌂</span>
+            <span class="plant">✳</span>
+          </div>
+        </section>
+
+        <section class="summary" aria-label="Resumo das tarefas">
+          <article class="summary-card">
+            <span class="summary-icon" aria-hidden="true">☀</span>
+            <div><strong id="open-count">0</strong><span>em aberto</span></div>
+          </article>
+          <article class="summary-card">
+            <span class="summary-icon summary-icon-done" aria-hidden="true">✓</span>
+            <div><strong id="done-count">0</strong><span>concluídas</span></div>
+          </article>
+          <article class="summary-card summary-card-message">
+            <span>Um passo de cada vez já transforma a casa.</span>
+          </article>
+        </section>
+
+        <section class="tasks-section" aria-labelledby="tasks-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LISTA COMPARTILHADA</p>
+              <h2 id="tasks-heading">Tarefas da casa</h2>
+            </div>
+            <button id="new-task-button" class="button button-primary" type="button">
+              <span aria-hidden="true">＋</span> Nova tarefa
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <div id="filters" class="filter-tabs" role="group" aria-label="Filtrar tarefas">
+              <button class="filter-tab is-selected" type="button" data-filter="open">Em aberto</button>
+              <button class="filter-tab" type="button" data-filter="all">Todas</button>
+              <button class="filter-tab" type="button" data-filter="done">Concluídas</button>
+            </div>
+            <label class="select-wrap">
+              <span class="sr-only">Filtrar por tipo</span>
+              <select id="category-filter">
+                <option value="all">Todos os tipos</option>
+                <option value="daily">Dia a dia</option>
+                <option value="project">Projetos</option>
+                <option value="maintenance">Manutenção</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="notice" class="notice" role="status" hidden></div>
+          <div id="task-list" class="task-list" aria-live="polite"></div>
+        </section>
+
+        <footer class="footer">Feito para cuidar do que é de vocês. <span aria-hidden="true">♥</span></footer>
+      </section>
+    </main>
+
+    <dialog id="task-dialog" class="task-dialog">
+      <form id="task-form" class="dialog-card">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">LISTA DA CASA</p>
+            <h2 id="dialog-title">Nova tarefa</h2>
+          </div>
+          <button id="close-dialog-button" class="icon-button" type="button" aria-label="Fechar">×</button>
+        </div>
+        <label>
+          O que precisa ser feito?
+          <input name="title" maxlength="120" required placeholder="Ex.: Regar as plantas" />
+        </label>
+        <label>
+          Detalhes <span class="optional">(opcional)</span>
+          <textarea name="details" maxlength="1000" rows="3" placeholder="Anote o que for importante..."></textarea>
+        </label>
+        <div class="form-grid">
+          <label>
+            Tipo
+            <select name="category">
+              <option value="daily">Dia a dia</option>
+              <option value="project">Projeto</option>
+              <option value="maintenance">Manutenção</option>
+            </select>
+          </label>
+          <label>
+            Prioridade
+            <select name="priority">
+              <option value="normal">Normal</option>
+              <option value="high">Importante</option>
+              <option value="low">Quando der</option>
+            </select>
+          </label>
+          <label>
+            Quem vai fazer?
+            <select name="assignedTo">
+              <option value="">Sem responsável</option>
+            </select>
+          </label>
+          <label>
+            Prazo <span class="optional">(opcional)</span>
+            <input name="dueDate" type="date" />
+          </label>
+        </div>
+        <p id="task-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cancel-task-button" class="button button-quiet" type="button">Cancelar</button>
+          <button class="button button-primary" type="submit">Salvar tarefa</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
